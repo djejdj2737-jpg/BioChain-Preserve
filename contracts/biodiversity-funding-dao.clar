@@ -215,8 +215,8 @@
   (let
     (
       (stats (unwrap-panic (map-get? voting-stats { proposal-id: proposal-id })))
-      (total-members (var-get total-members))
-      (participation-rate (/ (* (get total-votes-cast stats) u100) total-members))
+      (total-dao-members (var-get total-members))
+      (participation-rate (/ (* (get total-votes-cast stats) u100) total-dao-members))
       (approval-rate (if (> (get total-votes-cast stats) u0) 
                        (/ (* (get yes-votes stats) u100) (get total-votes-cast stats)) u0))
     )
@@ -442,17 +442,17 @@
   (let
     (
       (proposal (unwrap! (map-get? funding-proposals { proposal-id: proposal-id }) ERR-PROPOSAL-NOT-FOUND))
-      (treasury-balance (var-get treasury-balance))
+      (current-treasury-balance (var-get treasury-balance))
     )
     (asserts! (is-eq (get approval-status proposal) "APPROVED") ERR-PROPOSAL-NOT-APPROVED)
     (asserts! (not (get funded proposal)) ERR-ALREADY-FUNDED)
-    (asserts! (>= treasury-balance (get funding-amount proposal)) ERR-INSUFFICIENT-FUNDS)
+    (asserts! (>= current-treasury-balance (get funding-amount proposal)) ERR-INSUFFICIENT-FUNDS)
     
     ;; Transfer funds and update proposal
     (let
       (
         (funding-amount (get funding-amount proposal))
-        (new-treasury-balance (- treasury-balance funding-amount))
+        (new-treasury-balance (- current-treasury-balance funding-amount))
       )
       (var-set treasury-balance new-treasury-balance)
       
